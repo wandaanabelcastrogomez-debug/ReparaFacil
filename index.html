@@ -1,0 +1,490 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>Taller de reparación</title>
+<meta name="claude:search" content="Aplicación en español con guías paso a paso para reparar celulares, computadoras y tablets. Cada reparación muestra la dificultad, el tiempo, la lista de materiales y herramientas, y los pasos uno por uno con consejos y advertencias. Parece un manual de taller interactivo, tipo guía de reparación casera.">
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;700;800&family=Source+Sans+3:wght@400;600;700&family=JetBrains+Mono:wght@500&display=swap">
+<style>
+/* Layout: mesa de trabajo — cabecera fija, selector de equipo, lista de reparaciones y vista paso a paso */
+:root{
+  --bg:#eef1f0; --surface:#ffffff; --sunk:#e2e7e6; --line:#c9d1cf;
+  --fg:#16201f; --muted:#56635f; --accent:#0d7a6b; --accent-fg:#ffffff; --accent-soft:#d4ece7;
+  --warn:#a65400; --warn-soft:#fbe9d6; --ok:#2d7a2d; --danger:#b3261e; --danger-soft:#f8dedb;
+  --display:"Archivo","Segoe UI",system-ui,sans-serif;
+  --body:"Source Sans 3","Segoe UI",system-ui,sans-serif;
+  --mono:"JetBrains Mono",ui-monospace,Consolas,monospace;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --bg:#101615; --surface:#18211f; --sunk:#0c1110; --line:#2c3a37;
+  --fg:#e6eeec; --muted:#9aaba6; --accent:#3fc2ac; --accent-fg:#06201b; --accent-soft:#163b35;
+  --warn:#f0a352; --warn-soft:#3a2711; --ok:#7bd17b; --danger:#ff8a80; --danger-soft:#3d1a17; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#101615; --surface:#18211f; --sunk:#0c1110; --line:#2c3a37;
+  --fg:#e6eeec; --muted:#9aaba6; --accent:#3fc2ac; --accent-fg:#06201b; --accent-soft:#163b35;
+  --warn:#f0a352; --warn-soft:#3a2711; --ok:#7bd17b; --danger:#ff8a80; --danger-soft:#3d1a17; color-scheme:dark}
+
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--fg);font-family:var(--body);font-size:17px;line-height:1.55}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:10;background:var(--surface)}
+button{font:inherit;color:inherit;cursor:pointer}
+button:focus-visible,input:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+h1,h2,h3{font-family:var(--display);line-height:1.15;text-wrap:balance;margin:0}
+
+header.top{position:sticky;top:env(safe-area-inset-top,0px);z-index:5;background:var(--surface);border-bottom:1px solid var(--line)}
+.wrap{max-width:980px;margin:0 auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+.top .wrap{display:flex;align-items:center;gap:14px;padding-block:12px;flex-wrap:wrap}
+.brand{display:flex;align-items:center;gap:10px;background:none;border:0;padding:0}
+.brand svg{width:30px;height:30px;color:var(--accent)}
+.brand b{font-family:var(--display);font-size:1.2rem;font-weight:800}
+.tabs{display:flex;gap:6px;margin-left:auto;flex-wrap:wrap}
+.tab{border:1px solid var(--line);background:var(--bg);padding:7px 14px;border-radius:999px;font-weight:600;font-size:.95rem}
+.tab[aria-pressed="true"]{background:var(--accent);color:var(--accent-fg);border-color:var(--accent)}
+
+main{padding-block:28px 64px}
+.intro{display:grid;gap:10px;margin-bottom:26px;max-width:68ch}
+.intro h1{font-size:clamp(1.8rem,5vw,2.6rem);font-weight:800}
+.intro p{margin:0;color:var(--muted);font-size:1.08rem}
+.eyebrow{font-family:var(--mono);font-size:.78rem;letter-spacing:.06em;text-transform:uppercase;color:var(--accent)}
+
+.devices{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:14px;margin-bottom:34px}
+.device{display:grid;gap:8px;text-align:left;background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:20px}
+.device:hover{border-color:var(--accent)}
+.device svg{width:42px;height:42px;color:var(--accent)}
+.device h2{font-size:1.35rem}
+.device p{margin:0;color:var(--muted);font-size:.98rem}
+.device span.count{font-family:var(--mono);font-size:.8rem;color:var(--accent)}
+
+section.block{margin-bottom:34px}
+section.block>h2{font-size:1.35rem;margin-bottom:6px}
+section.block>p.sub{margin:0 0 14px;color:var(--muted)}
+.rules{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:12px}
+.rule{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:16px;display:grid;gap:4px}
+.rule h3{font-size:1.02rem}
+.rule p{margin:0;color:var(--muted);font-size:.96rem}
+.rule.danger{background:var(--danger-soft);border-color:transparent}
+.rule.danger h3{color:var(--danger)}
+
+.kit{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:0 24px;background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:6px 18px}
+.kit div{display:flex;justify-content:space-between;gap:12px;padding:10px 0;border-bottom:1px dashed var(--line)}
+.kit div b{font-weight:600}
+.kit div span{color:var(--muted);font-size:.92rem;text-align:right}
+
+.list{display:grid;gap:10px}
+.filters{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px}
+.chip{border:1px solid var(--line);background:var(--surface);padding:5px 12px;border-radius:999px;font-size:.9rem}
+.chip[aria-pressed="true"]{border-color:var(--accent);background:var(--accent-soft);color:var(--fg);font-weight:600}
+.repair{display:grid;grid-template-columns:1fr auto;gap:6px 16px;align-items:center;text-align:left;background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:16px 18px}
+.repair:hover{border-color:var(--accent)}
+.repair h3{font-size:1.12rem}
+.repair p{margin:0;color:var(--muted);font-size:.96rem;grid-column:1}
+.repair .meta{grid-column:2;grid-row:1/3;display:grid;gap:6px;justify-items:end}
+.level{font-family:var(--mono);font-size:.75rem;padding:3px 8px;border-radius:6px;white-space:nowrap}
+.l1{background:var(--accent-soft);color:var(--accent)}
+.l2{background:var(--warn-soft);color:var(--warn)}
+.l3{background:var(--danger-soft);color:var(--danger)}
+.time{font-family:var(--mono);font-size:.78rem;color:var(--muted);white-space:nowrap}
+.done-tag{font-family:var(--mono);font-size:.72rem;color:var(--ok)}
+
+.back{background:none;border:0;padding:0;color:var(--accent);font-weight:600;margin-bottom:14px}
+.detail-head{display:grid;gap:10px;margin-bottom:22px}
+.detail-head h1{font-size:clamp(1.6rem,4.6vw,2.3rem);font-weight:800}
+.detail-head p{margin:0;color:var(--muted);max-width:68ch}
+.facts{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+
+.grid2{display:grid;grid-template-columns:minmax(0,320px) minmax(0,1fr);gap:22px;align-items:start}
+@media (max-width:820px){.grid2{grid-template-columns:minmax(0,1fr)}}
+aside.mats{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:18px;position:sticky;top:calc(env(safe-area-inset-top,0px) + 84px)}
+@media (max-width:820px){aside.mats{position:static}}
+aside.mats h2{font-size:1.1rem;margin-bottom:4px}
+aside.mats .hint{font-size:.88rem;color:var(--muted);margin:0 0 10px}
+.mat{display:flex;gap:10px;align-items:flex-start;padding:8px 0;border-top:1px solid var(--line)}
+.mat input{width:20px;height:20px;margin-top:3px;accent-color:var(--accent);flex:none}
+.mat label{display:grid;cursor:pointer}
+.mat label b{font-weight:600}
+.mat label small{color:var(--muted);font-size:.86rem;line-height:1.4}
+.mat input:checked+label b{text-decoration:line-through;color:var(--muted)}
+.mats .tally{font-family:var(--mono);font-size:.8rem;color:var(--accent);margin-top:10px}
+
+.diag{background:var(--sunk);border-radius:12px;padding:16px 18px;margin-bottom:18px}
+.diag h2{font-size:1.05rem;margin-bottom:6px}
+.diag ul{margin:0;padding-left:20px}
+.diag li{margin:3px 0}
+
+.stepper{background:var(--surface);border:1px solid var(--line);border-radius:14px;overflow:hidden}
+.progress{height:6px;background:var(--sunk)}
+.progress i{display:block;height:100%;background:var(--accent);transition:width .25s}
+.step-body{padding:22px 22px 8px;display:grid;gap:12px;min-height:240px}
+.step-num{font-family:var(--mono);font-size:.82rem;color:var(--accent)}
+.step-body h2{font-size:1.4rem}
+.step-body p{margin:0;max-width:68ch}
+.step-body ol,.step-body ul{margin:0;padding-left:22px;max-width:66ch}
+.step-body li{margin:5px 0}
+.note{border-radius:10px;padding:10px 14px;font-size:.96rem;max-width:68ch}
+.note.tip{background:var(--accent-soft)}
+.note.warn{background:var(--warn-soft)}
+.note.stop{background:var(--danger-soft)}
+.note b{font-family:var(--display);font-size:.82rem;letter-spacing:.04em;text-transform:uppercase;display:block;margin-bottom:2px}
+.note.warn b{color:var(--warn)} .note.stop b{color:var(--danger)} .note.tip b{color:var(--accent)}
+.controls{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:14px 22px 20px;flex-wrap:wrap}
+.btn{border:1px solid var(--line);background:var(--bg);padding:10px 18px;border-radius:10px;font-weight:600}
+.btn.primary{background:var(--accent);color:var(--accent-fg);border-color:var(--accent)}
+.btn:disabled{opacity:.4;cursor:default}
+.dots{display:flex;gap:6px;flex-wrap:wrap;justify-content:center}
+.dot{width:30px;height:30px;border-radius:8px;border:1px solid var(--line);background:var(--bg);font-family:var(--mono);font-size:.78rem;padding:0}
+.dot.seen{background:var(--accent-soft);border-color:var(--accent-soft)}
+.dot[aria-current="step"]{background:var(--accent);color:var(--accent-fg);border-color:var(--accent)}
+.finish{padding:26px 22px;display:grid;gap:10px;text-align:left}
+.finish h2{font-size:1.4rem;color:var(--ok)}
+.finish p{margin:0;max-width:66ch}
+.allsteps{margin-top:12px;text-align:right}
+.linkbtn{background:none;border:0;color:var(--accent);font-weight:600;padding:4px 0}
+.fullview{display:grid;gap:14px}
+.fullview article{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:18px 20px;display:grid;gap:10px}
+.fullview article h2{font-size:1.15rem}
+.fullview article p{margin:0}
+.fullview article ol,.fullview article ul{margin:0;padding-left:22px}
+footer{color:var(--muted);font-size:.88rem;padding-block:0 30px}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+
+<header class="top">
+  <div class="wrap">
+    <button class="brand" id="homeBtn" aria-label="Ir al inicio">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14.7 6.3a4 4 0 0 0-5.4 5.2L3 17.8V21h3.2l6.3-6.3a4 4 0 0 0 5.2-5.4l-2.6 2.6-2.5-.6-.6-2.5z"/></svg>
+      <b>Taller de reparación</b>
+    </button>
+    <nav class="tabs" id="tabs" aria-label="Tipo de equipo"></nav>
+  </div>
+</header>
+<main class="wrap" id="app"></main>
+<footer class="wrap">Guías para aprender. Si tu equipo tiene garantía, abrirlo puede anularla. Trabaja con calma y con buena luz.</footer>
+
+<script>
+const ICONS={
+ celular:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><rect x="6" y="2" width="12" height="20" rx="2.5"/><path d="M11 18.5h2"/></svg>',
+ computadora:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><rect x="4" y="4" width="16" height="11" rx="1.5"/><path d="M2 19h20M9 15l-1 4M15 15l1 4"/></svg>',
+ tablet:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><rect x="3" y="3" width="18" height="18" rx="2.5"/><path d="M11 18h2"/></svg>'
+};
+const LEVEL={1:['Fácil','l1'],2:['Intermedio','l2'],3:['Avanzado','l3']};
+
+/* ---------- CONTENIDO ---------- */
+const DEVICES={
+celular:{name:"Celulares",blurb:"Pantallas, baterías, puertos de carga, daños por agua y fallas de sistema.",repairs:[
+{id:"cel-pantalla",title:"Cambiar la pantalla rota",level:3,time:"1 a 2 horas",
+ desc:"La pantalla está rota, tiene manchas, líneas o el táctil no responde en algunas zonas.",
+ diag:["Si la imagen se ve bien pero el vidrio está roto, igual hay que cambiar el módulo completo (en casi todos los celulares el vidrio viene pegado a la pantalla).","Si la pantalla está negra pero el celular suena o vibra, el problema casi seguro es la pantalla.","Busca el modelo exacto en Ajustes > Acerca del teléfono antes de comprar la pieza."],
+ mats:[["Pantalla nueva (módulo completo)","Del modelo exacto. Mejor si viene con marco."],["Juego de destornilladores de precisión","Pentalobe P2 (iPhone), Phillips #000, Tri-point Y000."],["Ventosa","Para levantar la pantalla."],["Púas de plástico (picks)","Para cortar el adhesivo sin rayar."],["Espátula de plástico (spudger)","Para soltar conectores."],["Pistola de calor o secador de pelo","Para ablandar el pegamento."],["Adhesivo B-7000 o cinta adhesiva para pantalla","Para sellar la pantalla nueva."],["Pinzas antiestáticas",""],["Alcohol isopropílico al 99%","Para limpiar restos de pegamento."],["Bandeja o tapete magnético","Para no perder los tornillos."]],
+ steps:[
+  {t:"Prepara el celular y tu mesa",p:"Apaga el celular por completo. Si la batería tiene más de 25% de carga, úsalo hasta que baje: una batería llena es más peligrosa si se pincha por accidente.",list:["Limpia la mesa y pon un paño suave o tapete.","Ten buena luz, mejor una lámpara de escritorio.","Si el vidrio está muy astillado, ponle cinta adhesiva transparente encima para que no se suelten pedazos."],note:["tip","Toma fotos con otro celular en cada paso. Te ayudarán a armarlo después."]},
+  {t:"Calienta el borde de la pantalla",p:"Pasa la pistola de calor o el secador alrededor del borde durante 1 o 2 minutos. Debe quedar caliente al tacto, pero que puedas aguantarlo con el dedo.",note:["warn","No calientes de más una sola zona. El exceso de calor daña la batería y la pantalla nueva no tiene nada que ver con esto."]},
+  {t:"Abre una rendija con la ventosa",p:"Coloca la ventosa cerca del borde inferior (lejos de la cámara). Tira hacia arriba con fuerza firme y constante hasta que se abra un espacio pequeño.",list:["Mete una púa de plástico en ese espacio, solo unos 2 o 3 mm.","Deslízala por el borde para cortar el pegamento.","Deja púas metidas en las esquinas para que no se vuelva a pegar."],note:["stop","No metas la púa profundo en los lados: ahí pasan los cables flexibles de la pantalla y los puedes cortar."]},
+  {t:"Abre el celular como un libro",p:"Levanta la pantalla con cuidado, sin forzar. En la mayoría de los modelos se abre hacia un lado porque los cables están en ese borde. Apóyala contra algo para que no tire de los cables."},
+  {t:"Desconecta la batería primero",p:"Quita los tornillos de la placa metálica que tapa los conectores. Con la espátula de plástico, levanta el conector de la batería hacia arriba, como si fuera un broche.",note:["stop","Siempre desconecta la batería antes que cualquier otro cable. Si no, puedes quemar la placa."]},
+  {t:"Desconecta y retira la pantalla vieja",p:"Suelta los conectores de la pantalla (normalmente 2 o 3) con la espátula. Separa la pantalla vieja. Anota o fotografía de dónde salió cada tornillo: tienen tamaños distintos y uno largo en el lugar equivocado puede perforar la placa."},
+  {t:"Pasa las piezas pequeñas",p:"Si la pantalla nueva no trae marco, pasa del módulo viejo al nuevo: la bocina de llamadas, el sensor de proximidad, la cámara frontal o el lector de huella (según el modelo). Usa las pinzas y calor suave."},
+  {t:"Prueba antes de pegar",p:"Conecta la pantalla nueva, luego la batería. Enciende el celular sin cerrar y revisa:",list:["Que la imagen se vea bien y sin manchas.","Que el táctil funcione en toda la pantalla (dibuja líneas en una app de notas).","Brillo, cámara frontal y sensor de proximidad (haz una llamada y tapa el sensor)."],note:["tip","Si algo falla, apaga, desconecta la batería y revisa que los conectores entraron hasta el fondo."]},
+  {t:"Limpia y cierra",p:"Apaga, desconecta la batería, limpia los restos de pegamento con alcohol isopropílico. Pon adhesivo nuevo o una línea fina de B-7000 en el borde. Vuelve a conectar todo, cierra la pantalla y aprieta. Sujétala con ligas o pinzas de 1 a 2 horas mientras seca."}
+ ]},
+{id:"cel-bateria",title:"Cambiar la batería",level:2,time:"1 hora",
+ desc:"La batería dura poco, el celular se apaga solo o la batería está inflada.",
+ diag:["En iPhone: Ajustes > Batería > Estado de la batería. Por debajo de 80% conviene cambiarla.","En Android: marca *#*#4636#*#* en el teclado (en algunos modelos) o usa una app como AccuBattery.","Si la pantalla o la tapa se están levantando solas, la batería está inflada: deja de cargar el celular ya."],
+ mats:[["Batería nueva","Del modelo exacto, de una marca con buenas opiniones."],["Destornilladores de precisión",""],["Púas y espátula de plástico","Nunca metálicas cerca de la batería."],["Alcohol isopropílico al 99%","Ayuda a soltar el pegamento de la batería."],["Gotero o jeringa","Para echar el alcohol debajo de la batería."],["Secador de pelo",""],["Tiras adhesivas para batería","Muchas baterías nuevas ya las traen."],["Recipiente de metal o arena","Por seguridad, por si la batería vieja se calienta."]],
+ steps:[
+  {t:"Descarga la batería",p:"Usa el celular hasta que tenga menos de 25%. Una batería con poca carga tiene menos riesgo si se dobla o se pincha."},
+  {t:"Abre el celular",p:"En muchos Android la tapa trasera es de vidrio pegada: caliéntala 2 minutos y ábrela con ventosa y púas. En iPhone se abre por la pantalla (igual que en la guía de pantalla)."},
+  {t:"Desconecta la batería",p:"Quita la placa que cubre el conector y levántalo con la espátula de plástico."},
+  {t:"Suelta el pegamento",p:"Busca las lengüetas de las tiras adhesivas al borde de la batería. Tira de ellas despacio, casi paralelas al celular, sin doblarlas. Salen estiradas como chicle.",note:["tip","Si una tira se rompe, echa unas gotas de alcohol isopropílico por el borde, espera 1 minuto y levanta con una tarjeta de plástico."]},
+  {t:"Saca la batería sin doblarla",p:"Haz palanca desde el lado opuesto a los cables usando una tarjeta plástica ancha, no una punta.",note:["stop","Si la batería echa humo, huele raro o se calienta: llévala con pinzas a un lugar sin nada que se queme y ponla en arena o un recipiente de metal. Nunca le eches agua."]},
+  {t:"Instala la batería nueva",p:"Pega las tiras adhesivas, coloca la batería en su lugar y presiona suave. Conecta el cable de la batería y pon la placa con sus tornillos."},
+  {t:"Prueba y cierra",p:"Enciende y revisa que muestre el porcentaje. Cierra el celular. Haz una carga completa hasta 100% y luego úsalo normal para que el sistema aprenda la capacidad nueva."},
+  {t:"Desecha la batería vieja bien",p:"Nunca la tires a la basura normal. Llévala a una tienda de electrónica o punto de reciclaje. Mientras tanto, tapa los contactos con cinta."}
+ ]},
+{id:"cel-puerto",title:"El celular no carga (puerto de carga)",level:2,time:"15 min a 1 hora",
+ desc:"Hay que mover el cable para que cargue, carga lento o no carga nada.",
+ diag:["Prueba otro cable y otro cargador primero. Es la causa más común.","Mira el puerto con una linterna: casi siempre hay pelusa del bolsillo apretada al fondo.","Si con la carga inalámbrica sí carga, el problema está en el puerto, no en la batería."],
+ mats:[["Linterna o lámpara",""],["Palillo de madera o de plástico","Nunca de metal."],["Cepillo de dientes suave y seco",""],["Alcohol isopropílico al 99%",""],["Para cambiarlo: puerto o placa de carga nueva","Del modelo exacto."],["Destornilladores de precisión y púas","Solo si vas a cambiar el puerto."]],
+ steps:[
+  {t:"Apaga el celular",p:"Siempre apágalo antes de meter cualquier cosa en el puerto."},
+  {t:"Limpia el puerto",p:"Ilumina el puerto. Con el palillo, raspa suavemente el fondo, sacando la pelusa hacia afuera. Ten cuidado de no doblar la lengüeta central (en USB-C).",note:["tip","Te sorprenderá cuánta pelusa sale. En la mayoría de los casos con esto basta."]},
+  {t:"Cepilla y deja secar",p:"Moja apenas las cerdas del cepillo con alcohol, cepilla el puerto y deja secar 5 minutos. Prueba a cargar."},
+  {t:"Si sigue sin cargar, revisa el software",p:"Reinicia el celular. En algunos Android, entra en modo seguro y prueba. Si muestra “humedad detectada”, deja el puerto secar unas horas."},
+  {t:"Cambia la placa de carga",p:"Si nada funcionó, el puerto está dañado. En la mayoría de los Android el puerto viene en una placa pequeña aparte en la parte de abajo:",list:["Abre la tapa trasera (calor + ventosa + púas).","Desconecta la batería.","Quita la cubierta de la parte de abajo y desconecta el cable flexible y los cables de antena.","Cambia la placa, conecta todo en orden inverso y prueba antes de cerrar."],note:["warn","En iPhone el puerto va junto con el micrófono y es una pieza más delicada. Si es tu primera reparación, practica primero con un celular viejo."]}
+ ]},
+{id:"cel-agua",title:"El celular se mojó",level:1,time:"30 min + 48 horas de secado",
+ desc:"Se cayó al agua, al baño o le cayó un líquido.",
+ diag:["Actúa rápido: lo que más daña es la corriente pasando con el agua dentro.","El agua salada, el refresco o el café hacen más daño que el agua limpia porque dejan residuos."],
+ mats:[["Toalla o paño absorbente",""],["Bolsitas de sílica gel","Funcionan mucho mejor que el arroz."],["Recipiente con tapa",""],["Alcohol isopropílico al 99%","Para limpiar residuos si lo abres."],["Cepillo de dientes suave",""]],
+ steps:[
+  {t:"Sácalo y apágalo ya",p:"No lo prendas para ver si funciona. Mantén apretado el botón hasta que se apague. Si te deja, quita la funda, la bandeja de la SIM y la tarjeta de memoria.",note:["stop","No lo conectes al cargador por ningún motivo hasta que esté seco."]},
+  {t:"Sécalo por fuera",p:"Sécalo con la toalla. Sostenlo con el puerto de carga hacia abajo y dale unos golpecitos suaves contra tu mano para sacar el agua."},
+  {t:"No uses calor",p:"No uses secador caliente, horno ni lo pongas al sol fuerte. El calor dobla las piezas y daña la batería. Aire frío de un ventilador está bien."},
+  {t:"Déjalo secar con sílica gel",p:"Mételo en un recipiente cerrado con muchas bolsitas de sílica gel durante 48 horas como mínimo.",note:["tip","El arroz funciona poco y deja polvo en los puertos. La sílica gel o simplemente aire con un ventilador son mejores."]},
+  {t:"Si fue agua sucia o salada, límpialo por dentro",p:"Si sabes abrirlo: desconecta la batería, cepilla la placa con alcohol isopropílico en las zonas con manchas verdes o blancas (corrosión) y deja secar 1 hora."},
+  {t:"Prueba",p:"Después de 48 horas, enciéndelo. Prueba pantalla, bocinas, micrófono, cámaras y carga. Si algo falla, haz copia de seguridad cuanto antes: el daño por agua puede empeorar con los días."}
+ ]},
+{id:"cel-software",title:"Celular lento, se congela o se reinicia",level:1,time:"30 min a 2 horas",
+ desc:"Va lento, las apps se cierran, se queda pegado o se reinicia solo.",
+ diag:["Revisa el almacenamiento: si está lleno a más del 90%, eso solo puede ponerlo lento.","Fíjate si empezó después de instalar una app o actualización."],
+ mats:[["Cable y cargador",""],["Computadora o nube (Google / iCloud)","Para la copia de seguridad."],["Wi-Fi estable",""]],
+ steps:[
+  {t:"Reinícialo",p:"Apágalo y préndelo. Parece simple pero resuelve muchos problemas de memoria."},
+  {t:"Libera espacio",p:"Ve a Ajustes > Almacenamiento. Borra apps que no usas, videos y fotos que ya tengas guardados, y los archivos de WhatsApp (Ajustes de WhatsApp > Almacenamiento y datos). Deja al menos 15% libre."},
+  {t:"Actualiza",p:"Actualiza el sistema (Ajustes > Sistema > Actualización) y las apps desde la tienda."},
+  {t:"Borra la caché de las apps que fallan",p:"En Android: Ajustes > Apps > (la app) > Almacenamiento > Borrar caché. En iPhone: borra la app y vuelve a instalarla."},
+  {t:"Prueba en modo seguro (Android)",p:"Mantén apretado “Apagar” en el menú de apagado hasta que salga “Modo seguro”. Si en modo seguro funciona bien, el culpable es una app que instalaste. Desinstala las más recientes."},
+  {t:"Haz copia de seguridad",p:"Antes de lo último, guarda todo: fotos en Google Fotos o iCloud, contactos en tu cuenta y chats de WhatsApp (Ajustes > Chats > Copia de seguridad)."},
+  {t:"Restablece de fábrica",p:"Ajustes > Sistema > Restablecer > Borrar todos los datos. El celular queda como nuevo.",note:["warn","Esto borra todo. Asegúrate de saber la contraseña de tu cuenta de Google o Apple, o el celular quedará bloqueado después."]}
+ ]}
+]},
+
+computadora:{name:"Computadoras",blurb:"Laptops y de escritorio: lentitud, calor, memoria, disco, arranque y sistema.",repairs:[
+{id:"pc-ssd",title:"Computadora lenta: cambiar el disco a SSD",level:2,time:"1 a 2 horas",
+ desc:"Tarda mucho en prender y en abrir programas. Es la mejora que más se nota en equipos viejos.",
+ diag:["En Windows: abre el Administrador de tareas (Ctrl+Shift+Esc) > Rendimiento. Si el disco está al 100% casi siempre, tienes un disco duro mecánico (HDD) lento.","Revisa qué tipo de conexión usa tu equipo: SATA de 2.5\" o M.2 (NVMe o SATA). Busca el modelo de tu laptop o placa en internet."],
+ mats:[["Disco SSD nuevo","Mínimo 500 GB. SATA 2.5\" o M.2 según tu equipo."],["Destornillador Phillips #0 y #1",""],["Adaptador USB a SATA o caja externa","Para clonar el disco viejo."],["Programa de clonación","Macrium Reflect, o el que trae la marca del SSD (Samsung, Crucial, Kingston)."],["Pulsera antiestática","O toca una pieza de metal sin pintar antes de empezar."],["Memoria USB de 8 GB","Solo si prefieres instalar Windows desde cero."]],
+ steps:[
+  {t:"Haz copia de seguridad",p:"Guarda tus archivos importantes en una memoria USB, disco externo o en la nube. Aunque clonar es seguro, siempre ten una copia."},
+  {t:"Conecta el SSD por USB",p:"Mete el SSD en el adaptador USB y conéctalo a la computadora. (Si es M.2 necesitas un adaptador M.2 a USB.) Windows lo detectará."},
+  {t:"Clona el disco",p:"Abre el programa de clonación, elige como origen el disco viejo y como destino el SSD. Inicia la clonación. Puede tardar de 30 minutos a varias horas.",note:["tip","Si el disco viejo tiene más datos que la capacidad del SSD, primero borra o mueve archivos hasta que quepan."]},
+  {t:"Apaga y desconecta todo",p:"Apaga la computadora, desconecta el cargador. En laptops con batería removible, sácala. Mantén apretado el botón de encendido 10 segundos para descargar la energía que quede."},
+  {t:"Abre la tapa",p:"Laptop: quita los tornillos de abajo (a veces hay escondidos bajo las patitas de goma). Levanta la tapa con una púa empezando por la parte de las bisagras. Escritorio: quita la tapa lateral.",note:["warn","En laptops con batería interna, desconecta el cable de la batería de la placa antes de tocar nada más."]},
+  {t:"Cambia el disco",p:"Quita los tornillos que sujetan el disco viejo, sácalo de su soporte y pon el SSD en su lugar con los mismos tornillos y el mismo soporte. En M.2: el SSD entra inclinado a 30°, se baja y se atornilla."},
+  {t:"Cierra y enciende",p:"Conecta la batería, cierra la tapa y enciende. Debe iniciar Windows normalmente, pero mucho más rápido. Si no arranca, entra al BIOS (F2, F10, Supr o Esc al encender) y elige el SSD como disco de arranque."}
+ ]},
+{id:"pc-ram",title:"Agregar o cambiar memoria RAM",level:1,time:"30 minutos",
+ desc:"Se pone lenta con varias pestañas o programas abiertos. Hoy en día lo ideal es 16 GB.",
+ diag:["Administrador de tareas > Rendimiento > Memoria: si pasa del 85% de uso, te falta RAM. Ahí también ves cuántas ranuras se usan.","Usa la herramienta de Crucial (Crucial System Scanner) o busca tu modelo para saber el tipo: DDR3, DDR4 o DDR5, y si es para laptop (SO-DIMM) o escritorio (DIMM).","Algunas laptops delgadas tienen la RAM soldada y no se puede cambiar."],
+ mats:[["Módulo(s) de RAM compatibles","Mismo tipo y velocidad. Mejor en pares iguales."],["Destornillador Phillips #0 o #1",""],["Pulsera antiestática","O toca metal antes."]],
+ steps:[
+  {t:"Apaga y descarga la energía",p:"Apaga, desconecta el cable y la batería si es removible. Aprieta el botón de encendido 10 segundos."},
+  {t:"Abre el equipo",p:"Laptop: tapa inferior o compartimento de la RAM. Escritorio: tapa lateral. Desconecta la batería interna si la laptop tiene."},
+  {t:"Saca la memoria vieja (si la cambias)",p:"Laptop: abre hacia los lados los dos ganchitos metálicos, la memoria salta inclinada y la sacas. Escritorio: empuja hacia abajo las pestañas de los extremos de la ranura."},
+  {t:"Pon la memoria nueva",p:"Fíjate en la muesca: solo entra en una dirección. Laptop: métela inclinada a 30° hasta el fondo y bájala hasta que haga clic. Escritorio: métela recta y aprieta firme con los dos pulgares hasta que las pestañas cierren solas.",note:["tip","Toma la memoria por los bordes, sin tocar los contactos dorados."]},
+  {t:"Cierra y comprueba",p:"Enciende. La primera vez puede tardar un poco más o reiniciarse una vez. En Windows, ve a Configuración > Sistema > Información y revisa que muestre la RAM nueva.",note:["warn","Si no enciende o pita, apaga y vuelve a meter la memoria con más fuerza. Es la causa más común."]}
+ ]},
+{id:"pc-calor",title:"Se calienta, hace ruido o se apaga sola",level:2,time:"1 a 2 horas",
+ desc:"El ventilador suena fuerte, quema al tocarla o se apaga sola cuando juegas o trabajas.",
+ diag:["Instala HWMonitor o Core Temp. Si el procesador pasa de 90 °C con poco uso, necesita limpieza.","Revisa si las rejillas de ventilación tienen polvo visible.","Si la pasta térmica tiene más de 3 años, conviene cambiarla."],
+ mats:[["Aire comprimido en lata o soplador eléctrico",""],["Pasta térmica","Arctic MX-4, MX-6 o Noctua NT-H1."],["Alcohol isopropílico al 99%",""],["Paños sin pelusa o filtros de café",""],["Destornilladores Phillips #0 y #1",""],["Pincel suave",""],["Pulsera antiestática",""]],
+ steps:[
+  {t:"Apaga y abre",p:"Apaga, desconecta y abre la tapa (igual que en la guía de disco). Desconecta la batería interna en laptops."},
+  {t:"Sopla el polvo",p:"Sujeta el ventilador con un dedo para que no gire y sopla aire comprimido en ráfagas cortas por las rejillas y el disipador. Usa el pincel para el polvo pegado.",note:["warn","Si dejas girar el ventilador con el aire, se puede dañar y genera corriente que no conviene."]},
+  {t:"Quita el disipador",p:"El disipador es la pieza de cobre sobre el procesador. Afloja los tornillos en el orden de los números marcados (1, 2, 3, 4). Desconecta el cable del ventilador y levanta con cuidado."},
+  {t:"Limpia la pasta vieja",p:"Con el paño y alcohol, limpia la pasta seca del procesador y del disipador hasta que queden brillantes. Deja secar 1 minuto."},
+  {t:"Pon pasta nueva",p:"Pon una gota del tamaño de un grano de arroz o de un chícharo en el centro del procesador. En laptops con chip gráfico aparte, pon otra gota en ese chip. No la esparzas: la presión del disipador la reparte.",note:["tip","Más pasta no es mejor. Demasiada aísla el calor en lugar de pasarlo."]},
+  {t:"Vuelve a armar",p:"Coloca el disipador derecho, aprieta los tornillos en el orden de los números, poco a poco, en cruz. Conecta el ventilador, la batería y cierra."},
+  {t:"Prueba la temperatura",p:"Enciende y abre HWMonitor. En reposo debería estar entre 35 y 55 °C. Con trabajo pesado, por debajo de 85 °C.",note:["tip","Usa la laptop sobre una mesa dura, no sobre la cama o cobijas, que tapan la ventilación."]}
+ ]},
+{id:"pc-noenciende",title:"La computadora no enciende",level:2,time:"30 min a 1 hora",
+ desc:"No hace nada al apretar el botón, enciende luces pero no da imagen, o pita.",
+ diag:["¿No hay nada de luz ni ruido? Problema de corriente: cargador, fuente o batería.","¿Prende luces y ventiladores pero la pantalla queda negra? Suele ser la RAM o la pantalla.","¿Pita? Cuenta los pitidos: cada marca tiene un código (búscalo con la marca de tu placa o laptop)."],
+ mats:[["Otro cable de corriente o cargador para probar",""],["Monitor externo y cable HDMI","Para probar si es la pantalla."],["Goma de borrar blanca","Para limpiar contactos de la RAM."],["Destornilladores Phillips",""],["Multímetro (opcional)","Para medir el cargador."]],
+ steps:[
+  {t:"Revisa la corriente",p:"Prueba otro enchufe. En laptops, mira si la luz de carga prende. Prueba otro cargador compatible si tienes. En escritorio, revisa que el interruptor de atrás de la fuente esté en “I”.",note:["tip","Con multímetro: un cargador de laptop de 19 V debe marcar entre 18.5 y 20 V en la punta."]},
+  {t:"Haz un reinicio de energía",p:"Desconecta el cargador (y la batería si sale). Mantén apretado el botón de encendido 30 segundos. Conecta solo el cargador e intenta encender. Esto resuelve muchas laptops “muertas”."},
+  {t:"Prueba con un monitor externo",p:"Si escuchas ventiladores pero no hay imagen, conecta un monitor o TV por HDMI. Si ahí se ve, el problema está en la pantalla o su cable, no en la computadora."},
+  {t:"Limpia y reacomoda la RAM",p:"Abre el equipo, saca la memoria RAM, frota suavemente los contactos dorados con la goma blanca, sopla los restos y vuelve a meterla firme. Si hay dos memorias, prueba con una sola, en cada ranura.",note:["tip","Una RAM mal puesta es la causa número uno de “prende pero no da imagen”."]},
+  {t:"Desconecta lo que no hace falta",p:"Quita memorias USB, discos externos, impresoras. En escritorio, deja solo placa, procesador, una RAM y la fuente. Si así enciende, ve agregando piezas una por una para encontrar la mala."},
+  {t:"Resetea el BIOS",p:"En escritorio, saca la pila redonda (CR2032) de la placa por 5 minutos y vuelve a ponerla. Esto borra configuraciones que pueden impedir el arranque."},
+  {t:"Cuándo llevarla a un técnico",p:"Si huele a quemado, si la fuente hace un chasquido o si nada de lo anterior funciona, probablemente sea la fuente de poder o la placa madre.",note:["stop","Nunca abras una fuente de poder de computadora. Sus capacitores guardan electricidad peligrosa aunque esté desconectada."]}
+ ]},
+{id:"pc-windows",title:"Reinstalar Windows (virus o errores)",level:1,time:"1 a 2 horas",
+ desc:"Tiene virus, anuncios raros, pantallas azules o errores que no se quitan.",
+ diag:["Primero prueba Windows Defender: Seguridad de Windows > Protección contra virus > Examen sin conexión.","Si los problemas siguen, reinstalar es lo más seguro y rápido."],
+ mats:[["Memoria USB de 8 GB o más","Se borrará todo lo que tenga."],["Otra computadora con internet","Para crear el instalador, si la tuya no funciona bien."],["Disco externo o nube","Para la copia de seguridad."],["Tu cuenta de Microsoft","Correo y contraseña."]],
+ steps:[
+  {t:"Guarda tus archivos",p:"Copia Documentos, Escritorio, Descargas, Imágenes y cualquier carpeta importante al disco externo o a OneDrive / Google Drive. Anota tus programas y contraseñas guardadas."},
+  {t:"Crea la memoria de instalación",p:"En una computadora que funcione, busca en internet “Descargar Windows 11” en el sitio de Microsoft y baja la “Herramienta de creación de medios”. Ábrela, elige “Unidad flash USB” y tu memoria."},
+  {t:"Arranca desde la memoria",p:"Conecta la memoria a tu computadora y enciéndela apretando la tecla del menú de arranque (F12, F9, F11 o Esc según la marca). Elige la memoria USB."},
+  {t:"Instala",p:"Elige idioma, “Instalar ahora”. Si pide clave, pon “No tengo clave”: Windows se activa solo si ya estaba activado. Elige “Personalizada”, borra las particiones del disco principal y selecciona el espacio libre.",note:["warn","Borrar las particiones elimina todo. Confirma que ya guardaste tus archivos."]},
+  {t:"Configura",p:"Sigue los pasos de configuración, conéctate al Wi-Fi e inicia sesión con tu cuenta. Luego ve a Configuración > Windows Update y actualiza todo, incluidas las actualizaciones opcionales de controladores."},
+  {t:"Devuelve tus archivos",p:"Copia de vuelta tus archivos y reinstala solo los programas que de verdad uses, descargados de sus sitios oficiales."}
+ ]}
+]},
+
+tablet:{name:"Tablets",blurb:"Táctil, vidrio, batería, puerto de carga y botones.",repairs:[
+{id:"tab-vidrio",title:"Cambiar el vidrio táctil (digitalizador)",level:3,time:"2 a 3 horas",
+ desc:"El vidrio está roto pero la imagen se ve bien, o el táctil no responde en algunas partes.",
+ diag:["En muchas tablets (iPad viejos, Samsung Tab A, Lenovo) el vidrio táctil y la pantalla son piezas separadas: solo cambias el vidrio, que es más barato.","Si la imagen tiene manchas o líneas, la pantalla (LCD) también está dañada.","Busca el número de modelo atrás de la tablet (por ejemplo A2197 o SM-T510)."],
+ mats:[["Vidrio táctil (digitalizador) nuevo","Del modelo exacto."],["Pistola de calor o plancha de separar (iOpener)",""],["Ventosas (2)",""],["Púas de plástico (6 o más)",""],["Cinta adhesiva doble cara para tablet","De 2 a 3 mm de ancho."],["Alcohol isopropílico al 99%",""],["Guantes de trabajo y lentes de protección","Para los pedazos de vidrio."],["Destornilladores de precisión y espátula",""],["Cinta de embalar","Para cubrir el vidrio roto."]],
+ steps:[
+  {t:"Protégete y prepara el vidrio",p:"Ponte guantes y lentes. Cubre todo el vidrio roto con cinta de embalar en tiras para que los pedazos queden juntos y la ventosa pueda agarrar."},
+  {t:"Calienta los bordes",p:"Calienta un borde a la vez, 2 minutos cada uno. Las tablets tienen mucho pegamento y requieren más paciencia que un celular."},
+  {t:"Separa el vidrio poco a poco",p:"Levanta una esquina con la ventosa, mete una púa y deslízala por el borde. Deja púas en cada parte que despegues. Vuelve a calentar cuando se ponga duro.",note:["stop","Mete la púa poco profundo (máximo 3 mm). Si la metes más, rompes la pantalla LCD que está debajo o cortas los cables de las antenas."]},
+  {t:"Separa la pantalla LCD",p:"Con el vidrio levantado, verás la pantalla LCD sujeta con tornillos o cinta. Quítala con cuidado y ponla boca abajo sobre un paño. Desconecta primero la batería y luego sus cables."},
+  {t:"Desconecta el vidrio viejo",p:"Suelta el conector del digitalizador con la espátula y retira el vidrio viejo. Pasa al nuevo cualquier pieza pegada (botón de inicio, soporte de cámara)."},
+  {t:"Limpia el marco",p:"Quita todo el pegamento viejo y los restos de vidrio del marco con la espátula y alcohol. Este paso es clave: si queda pegamento viejo, el vidrio nuevo queda levantado."},
+  {t:"Prueba antes de pegar",p:"Conecta el vidrio nuevo, la pantalla y la batería. Enciende y prueba el táctil en toda la superficie."},
+  {t:"Pega y deja secar",p:"Apaga, desconecta la batería, pon la cinta doble cara alrededor del marco, vuelve a conectar todo y coloca el vidrio. Presiona los bordes y pon peso encima (unos libros) por 1 hora.",note:["tip","Quita el plástico protector del vidrio nuevo por dentro antes de cerrar. Es un error muy común."]}
+ ]},
+{id:"tab-bateria",title:"Cambiar la batería de la tablet",level:3,time:"2 horas",
+ desc:"Se descarga rápido, solo funciona conectada o la pantalla se está levantando.",
+ diag:["Si la tablet solo prende conectada, casi seguro es la batería.","Si la pantalla se separa del marco, la batería está inflada: deja de cargarla ya."],
+ mats:[["Batería nueva","Del modelo exacto."],["Pistola de calor, ventosas y púas","Para abrir la tablet."],["Alcohol isopropílico al 99% y jeringa","Para soltar el pegamento de la batería."],["Tarjetas de plástico (2 o 3)","Tipo tarjeta de regalo."],["Cinta doble cara","Para volver a cerrar."],["Recipiente de metal o arena","Por seguridad."]],
+ steps:[
+  {t:"Descarga la batería",p:"Usa la tablet hasta que tenga menos de 25%."},
+  {t:"Abre la tablet",p:"Algunas tablets (Samsung, Lenovo) se abren por la tapa trasera de plástico con púas, sin calor. Otras (iPad) se abren por la pantalla: sigue los pasos 1 a 4 de la guía del vidrio."},
+  {t:"Desconecta la batería",p:"Es lo primero que se desconecta siempre, antes que cualquier otro cable."},
+  {t:"Suelta la batería",p:"Las baterías de tablet son grandes y muy pegadas. Echa unas gotas de alcohol isopropílico por los bordes, espera 2 minutos y desliza una tarjeta de plástico debajo, avanzando poco a poco.",note:["stop","Nunca uses destornilladores ni metal para hacer palanca en la batería. Si se perfora puede incendiarse en segundos."]},
+  {t:"Instala la nueva",p:"Limpia el pegamento viejo, pega la batería nueva con su adhesivo, conéctala y prueba que la tablet encienda."},
+  {t:"Cierra y calibra",p:"Cierra con cinta doble cara nueva. Carga hasta 100%, úsala hasta 10% y vuelve a cargar a 100%. Así el sistema mide bien la batería nueva."}
+ ]},
+{id:"tab-puerto",title:"La tablet no carga",level:2,time:"15 min a 1.5 horas",
+ desc:"Carga muy lento, solo carga en cierta posición o no carga.",
+ diag:["Las tablets necesitan cargadores más potentes que un celular (10 W a 20 W o más). Un cargador débil la hace cargar lentísimo.","Revisa el puerto con linterna para ver si hay pelusa."],
+ mats:[["Cargador original o de 18 W o más",""],["Cable en buen estado",""],["Palillo de madera y cepillo suave",""],["Alcohol isopropílico al 99%",""],["Puerto o placa de carga (si hay que cambiarlo)","Del modelo exacto."]],
+ steps:[
+  {t:"Prueba otro cargador y cable",p:"Usa un cargador de buena potencia y otro cable. Mira si aparece el símbolo de carga."},
+  {t:"Limpia el puerto",p:"Apaga la tablet. Saca la pelusa del puerto con el palillo, raspando suave del fondo hacia afuera. Cepilla con un poco de alcohol y deja secar 5 minutos."},
+  {t:"Reinicio forzado",p:"Mantén apretados encendido + bajar volumen unos 10 a 15 segundos (en iPad con botón de inicio: inicio + encendido). A veces el sistema deja de reconocer la carga y esto lo arregla."},
+  {t:"Deja cargando 1 hora",p:"Si la batería estaba totalmente vacía, puede tardar hasta 1 hora en mostrar algo en pantalla."},
+  {t:"Cambia el puerto",p:"Si nada de esto funcionó, abre la tablet (ver guía de batería), desconecta la batería y cambia la placa o el puerto de carga. En algunos modelos el puerto está soldado a la placa principal: eso requiere un técnico con estación de soldadura.",note:["warn","Antes de comprar la pieza, busca un video de desarmado de tu modelo para ver si el puerto es una pieza aparte."]}
+ ]},
+{id:"tab-tactil",title:"El táctil no responde o se congela",level:1,time:"20 min a 1 hora",
+ desc:"La pantalla no reacciona al tocarla, toca sola o se queda pegada.",
+ diag:["Si toca sola (“toques fantasma”) mientras se carga, prueba otro cargador: los cargadores baratos causan esto.","Un protector de pantalla roto o con burbujas puede bloquear el táctil."],
+ mats:[["Paño de microfibra",""],["Agua destilada o limpiador de pantallas",""],["Otro cargador para probar",""],["Wi-Fi","Para actualizaciones."]],
+ steps:[
+  {t:"Limpia la pantalla",p:"Apaga la tablet. Limpia con el paño un poco húmedo, nunca mojado. Sécate bien las manos antes de usarla."},
+  {t:"Quita la funda y el protector",p:"Retira el protector de pantalla si está roto, levantado o con burbujas. Las fundas con imán a veces hacen que la tablet crea que está cerrada."},
+  {t:"Haz un reinicio forzado",p:"Mantén encendido + bajar volumen (o encendido + inicio) hasta que aparezca el logo."},
+  {t:"Actualiza el sistema",p:"Ajustes > Actualización de software. Muchos problemas del táctil se arreglan con una actualización."},
+  {t:"Prueba en modo seguro o restablece",p:"En Android, entra en modo seguro (deja apretado “Apagar” en el menú de apagado). Si ahí funciona, desinstala las últimas apps. Si nada funciona, haz copia de seguridad y restablece de fábrica.",note:["tip","Si después de restablecer el táctil sigue fallando, es una falla física: sigue la guía de cambiar el vidrio táctil."]}
+ ]},
+{id:"tab-botones",title:"Botón de encendido o volumen no funciona",level:2,time:"30 min a 1.5 horas",
+ desc:"Hay que apretar fuerte, se quedó hundido o no hace nada.",
+ diag:["Muchas veces es suciedad metida alrededor del botón.","Mientras lo arreglas, puedes usar un botón en pantalla: en iPad, Ajustes > Accesibilidad > Tocar > AssistiveTouch; en Android, Ajustes > Accesibilidad > Menú de accesibilidad."],
+ mats:[["Alcohol isopropílico al 99% y gotero",""],["Cepillo de dientes suave",""],["Cable flexible de botones nuevo","Solo si hay que cambiarlo."],["Herramientas para abrir la tablet","Calor, ventosa, púas y destornilladores."]],
+ steps:[
+  {t:"Activa el botón en pantalla",p:"Activa AssistiveTouch o el Menú de accesibilidad para seguir usando la tablet mientras la reparas."},
+  {t:"Limpia el botón",p:"Con la tablet apagada, pon 1 o 2 gotas de alcohol isopropílico en el borde del botón y apriétalo muchas veces seguidas. Cepilla y deja secar 10 minutos.",note:["tip","Con esto se arreglan muchos botones duros o pegajosos."]},
+  {t:"Revisa la funda",p:"Algunas fundas aprietan los botones sin querer o los bloquean. Prueba sin funda."},
+  {t:"Cambia el cable de botones",p:"Si no funciona, abre la tablet, desconecta la batería y cambia el cable flexible de los botones (una tira fina con los botones pegados). Despega el viejo con calor suave y pega el nuevo en la misma posición, conectándolo a la placa."}
+ ]}
+]}
+};
+
+const SAFETY=[
+ ["danger","La batería es lo más peligroso","Una batería de litio pinchada o doblada puede incendiarse. Nunca uses herramientas de metal para hacer palanca en ella y descárgala a menos de 25% antes de abrir."],
+ ["","Desconecta siempre la batería primero","Antes de soltar cualquier otro cable dentro del equipo. Así evitas cortocircuitos en la placa."],
+ ["","Cuidado con la electricidad estática","Usa una pulsera antiestática o toca una pieza de metal sin pintar antes de tocar piezas. Evita alfombras y ropa de lana."],
+ ["","Organiza los tornillos","Usa un tapete magnético o una cubeta de huevos. Cada tornillo tiene su lugar y un tornillo largo en un hueco corto puede perforar la placa."],
+ ["","Toma fotos en cada paso","Son tu mejor guía para volver a armar todo en el mismo orden."],
+ ["danger","No abras fuentes de poder","Las fuentes de PC y algunos cargadores guardan electricidad peligrosa aunque estén desconectados."]
+];
+const KIT=[
+ ["Destornilladores de precisión","Phillips, Pentalobe, Torx, Tri-point"],
+ ["Púas y espátulas de plástico","Para abrir sin rayar"],
+ ["Ventosa","Para levantar pantallas"],
+ ["Pistola de calor o secador","Para ablandar el pegamento"],
+ ["Pinzas antiestáticas","Para piezas pequeñas"],
+ ["Pulsera antiestática","Protege los componentes"],
+ ["Alcohol isopropílico al 99%","Limpieza y quitar pegamento"],
+ ["Tapete magnético","Para ordenar los tornillos"],
+ ["Lámpara o lupa con luz","Para ver los detalles"],
+ ["Multímetro","Medir voltaje de cargadores"]
+];
+
+/* ---------- ESTADO ---------- */
+const store={get(k,d){try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
+let state={view:"home",device:null,repair:null,step:0,full:false,filter:0};
+const app=document.getElementById("app");
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+
+function findRepair(id){for(const d in DEVICES){const r=DEVICES[d].repairs.find(x=>x.id===id);if(r)return[d,r]}return[null,null]}
+function go(s){Object.assign(state,s);render();window.scrollTo({top:0})}
+
+function renderTabs(){
+  const t=document.getElementById("tabs");
+  t.innerHTML=Object.entries(DEVICES).map(([k,d])=>`<button class="tab" data-dev="${k}" aria-pressed="${state.device===k}">${d.name}</button>`).join("");
+  t.querySelectorAll(".tab").forEach(b=>b.onclick=()=>go({view:"list",device:b.dataset.dev,filter:0}));
+}
+
+function levelTag(l){const[n,c]=LEVEL[l];return`<span class="level ${c}">${n}</span>`}
+
+function home(){
+  const total=Object.values(DEVICES).reduce((a,d)=>a+d.repairs.length,0);
+  return`<div class="intro"><span class="eyebrow">${total} guías paso a paso</span>
+  <h1>Aprende a reparar tu celular, computadora o tablet</h1>
+  <p>Elige tu equipo, busca el problema y sigue los pasos uno por uno. Cada guía te dice qué materiales necesitas, cuánto tiempo toma y en qué momentos tener más cuidado.</p></div>
+  <div class="devices">${Object.entries(DEVICES).map(([k,d])=>`<button class="device" data-dev="${k}">${ICONS[k]}<h2>${d.name}</h2><p>${d.blurb}</p><span class="count">${d.repairs.length} reparaciones →</span></button>`).join("")}</div>
+  <section class="block"><h2>Antes de empezar: seguridad</h2><p class="sub">Lee esto una vez. Te ahorrará accidentes y piezas dañadas.</p>
+  <div class="rules">${SAFETY.map(([c,h,p])=>`<div class="rule ${c}"><h3>${h}</h3><p>${p}</p></div>`).join("")}</div></section>
+  <section class="block"><h2>Kit básico de herramientas</h2><p class="sub">Con esto puedes hacer casi todas las reparaciones de esta app. Muchas tiendas venden kits que ya traen la mayoría.</p>
+  <div class="kit">${KIT.map(([a,b])=>`<div><b>${a}</b><span>${b}</span></div>`).join("")}</div></section>`;
+}
+
+function list(){
+  const d=DEVICES[state.device];const done=store.get("done",{});
+  const reps=d.repairs.filter(r=>!state.filter||r.level===state.filter);
+  return`<div class="intro"><span class="eyebrow">${d.name}</span><h1>¿Qué problema tiene tu ${state.device==="celular"?"celular":state.device==="tablet"?"tablet":"computadora"}?</h1><p>${d.blurb}</p></div>
+  <div class="filters" role="group" aria-label="Filtrar por dificultad">
+   ${[[0,"Todas"],[1,"Fácil"],[2,"Intermedio"],[3,"Avanzado"]].map(([v,n])=>`<button class="chip" data-f="${v}" aria-pressed="${state.filter===v}">${n}</button>`).join("")}
+  </div>
+  <div class="list">${reps.map(r=>`<button class="repair" data-id="${r.id}"><h3>${r.title}</h3><p>${r.desc}</p><span class="meta">${levelTag(r.level)}<span class="time">${r.time} · ${r.steps.length} pasos</span>${done[r.id]?'<span class="done-tag">✓ completada</span>':""}</span></button>`).join("")}</div>`;
+}
+
+function noteHtml(n){if(!n)return"";const lab={tip:"Consejo",warn:"Cuidado",stop:"Peligro"}[n[0]];return`<div class="note ${n[0]}"><b>${lab}</b>${n[1]}</div>`}
+function stepContent(s){return`<p>${s.p}</p>${s.list?`<ul>${s.list.map(i=>`<li>${i}</li>`).join("")}</ul>`:""}${noteHtml(s.note)}`}
+
+function detail(){
+  const[dev,r]=findRepair(state.repair);
+  const checked=store.get("mats:"+r.id,[]);
+  const n=r.steps.length;const finished=state.step>=n;
+  const seen=store.get("seen:"+r.id,0);
+  const mats=`<aside class="mats"><h2>Materiales</h2><p class="hint">Marca lo que ya tienes.</p>
+   ${r.mats.map((m,i)=>`<div class="mat"><input type="checkbox" id="m-${r.id}-${i}" data-i="${i}" ${checked.includes(i)?"checked":""}><label for="m-${r.id}-${i}"><b>${m[0]}</b>${m[1]?`<small>${m[1]}</small>`:""}</label></div>`).join("")}
+   <div class="tally" id="tally">${checked.length} de ${r.mats.length} listos</div></aside>`;
+  let main;
+  if(state.full){
+    main=`<div class="fullview">${r.steps.map((s,i)=>`<article><span class="step-num">PASO ${i+1} DE ${n}</span><h2>${s.t}</h2>${stepContent(s)}</article>`).join("")}</div>
+    <div class="allsteps"><button class="linkbtn" id="toggleFull">Ver paso a paso</button></div>`;
+  }else{
+    const pct=finished?100:Math.round((state.step)/n*100);
+    const body=finished?`<div class="finish"><h2>¡Reparación terminada!</h2><p>Prueba el equipo con calma durante el día. Si algo no funciona, vuelve al paso de prueba y revisa que cada conector esté bien metido.</p><div><button class="btn" id="restart">Volver a empezar</button></div></div>`
+      :(()=>{const s=r.steps[state.step];return`<div class="step-body" aria-live="polite"><span class="step-num">PASO ${state.step+1} DE ${n}</span><h2>${s.t}</h2>${stepContent(s)}</div>`})();
+    main=`<div class="stepper"><div class="progress"><i style="width:${pct}%"></i></div>${body}
+     <div class="controls"><button class="btn" id="prev" ${state.step===0?"disabled":""}>← Anterior</button>
+      <div class="dots">${r.steps.map((_,i)=>`<button class="dot ${i<=seen?"seen":""}" data-s="${i}" ${i===state.step?'aria-current="step"':""} aria-label="Ir al paso ${i+1}">${i+1}</button>`).join("")}</div>
+      ${finished?`<button class="btn" id="toList">Más reparaciones</button>`:`<button class="btn primary" id="next">${state.step===n-1?"Terminar ✓":"Siguiente →"}</button>`}</div></div>
+     <div class="allsteps"><button class="linkbtn" id="toggleFull">Ver todos los pasos juntos</button></div>`;
+  }
+  return`<button class="back" id="back">← ${DEVICES[dev].name}</button>
+  <div class="detail-head"><h1>${r.title}</h1><p>${r.desc}</p><div class="facts">${levelTag(r.level)}<span class="time">Tiempo: ${r.time}</span><span class="time">· ${n} pasos</span></div></div>
+  <div class="grid2">${mats}<div style="min-width:0"><div class="diag"><h2>Primero, revisa esto</h2><ul>${r.diag.map(x=>`<li>${x}</li>`).join("")}</ul></div>${main}</div></div>`;
+}
+
+function render(){
+  renderTabs();
+  app.innerHTML=state.view==="home"?home():state.view==="list"?list():detail();
+  app.querySelectorAll(".device").forEach(b=>b.onclick=()=>go({view:"list",device:b.dataset.dev,filter:0}));
+  app.querySelectorAll(".chip").forEach(b=>b.onclick=()=>{state.filter=+b.dataset.f;render()});
+  app.querySelectorAll(".repair").forEach(b=>b.onclick=()=>go({view:"detail",repair:b.dataset.id,step:0,full:false}));
+  if(state.view!=="detail")return;
+  const[dev,r]=findRepair(state.repair);
+  const $=id=>document.getElementById(id);
+  $("back").onclick=()=>go({view:"list",device:dev});
+  app.querySelectorAll(".mat input").forEach(c=>c.onchange=()=>{
+    const arr=[...app.querySelectorAll(".mat input")].filter(x=>x.checked).map(x=>+x.dataset.i);
+    store.set("mats:"+r.id,arr);$("tally").textContent=`${arr.length} de ${r.mats.length} listos`;
+  });
+  const setStep=i=>{state.step=i;const s=store.get("seen:"+r.id,0);if(i>s)store.set("seen:"+r.id,Math.min(i,r.steps.length-1));render();
+    const el=document.querySelector(".stepper");if(el&&el.getBoundingClientRect().top<0)el.scrollIntoView({block:"start"});};
+  if($("prev"))$("prev").onclick=()=>setStep(Math.max(0,state.step-1));
+  if($("next"))$("next").onclick=()=>{if(state.step===r.steps.length-1){const d=store.get("done",{});d[r.id]=1;store.set("done",d)}setStep(state.step+1)};
+  if($("restart"))$("restart").onclick=()=>setStep(0);
+  if($("toList"))$("toList").onclick=()=>go({view:"list",device:dev});
+  $("toggleFull").onclick=()=>{state.full=!state.full;render()};
+  app.querySelectorAll(".dot").forEach(b=>b.onclick=()=>setStep(+b.dataset.s));
+}
+document.getElementById("homeBtn").onclick=()=>go({view:"home",device:null});
+document.addEventListener("keydown",e=>{
+  if(state.view!=="detail"||state.full||e.target.tagName==="INPUT")return;
+  if(e.key==="ArrowRight"&&document.getElementById("next"))document.getElementById("next").click();
+  if(e.key==="ArrowLeft"&&document.getElementById("prev")&&!document.getElementById("prev").disabled)document.getElementById("prev").click();
+});
+render();
+</script>
+
+</body></html>
